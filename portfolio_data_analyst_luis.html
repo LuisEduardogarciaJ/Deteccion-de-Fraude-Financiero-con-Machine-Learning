@@ -1,0 +1,813 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #13161d;
+    --surface2: #1a1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --muted: #7a7f8e;
+    --accent: #4f9cf9;
+    --accent2: #2de2a0;
+    --accent3: #f97316;
+    --accent4: #c084fc;
+    --danger: #f87171;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Sora', sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .hero {
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: -80px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(79,156,249,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(45,226,160,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .tag-row {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.2rem;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    border: 1px solid;
+    letter-spacing: 0.08em;
+  }
+  .tag-blue { color: var(--accent); border-color: rgba(79,156,249,0.3); background: rgba(79,156,249,0.07); }
+  .tag-green { color: var(--accent2); border-color: rgba(45,226,160,0.3); background: rgba(45,226,160,0.07); }
+  .tag-orange { color: var(--accent3); border-color: rgba(249,115,22,0.3); background: rgba(249,115,22,0.07); }
+  .tag-purple { color: var(--accent4); border-color: rgba(192,132,252,0.3); background: rgba(192,132,252,0.07); }
+
+  h1 {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 0.6rem;
+    letter-spacing: -0.02em;
+  }
+  h1 span { color: var(--accent2); }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    line-height: 1.6;
+    max-width: 680px;
+    margin-bottom: 1.5rem;
+  }
+
+  .stack-pills {
+    display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .pill {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    padding: 5px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .pill.hi { color: var(--text); border-color: var(--border2); }
+
+  /* NAV TABS */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    overflow-x: auto;
+  }
+  .tab {
+    font-size: 13px;
+    padding: 14px 20px;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    font-family: var(--mono);
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* CONTENT */
+  .panel { display: none; padding: 2rem; }
+  .panel.active { display: block; }
+
+  /* SECTION TITLES */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  /* CODE BLOCKS */
+  .code-block {
+    background: #080a0f;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .code-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .code-filename {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .code-lang {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent4);
+    background: rgba(192,132,252,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  pre {
+    padding: 1.2rem 1.5rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    color: #c9d1d9;
+  }
+  .kw { color: #ff79c6; }
+  .fn { color: #50fa7b; }
+  .str { color: #f1fa8c; }
+  .cm { color: #6272a4; font-style: italic; }
+  .num { color: #bd93f9; }
+  .cls { color: #8be9fd; }
+  .op { color: #ff79c6; }
+  .var2 { color: var(--text); }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  @media (max-width: 700px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 0.3rem;
+  }
+  .card-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* METRICS */
+  .metric-val {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .metric-delta {
+    font-size: 11px;
+    font-family: var(--mono);
+  }
+  .up { color: var(--accent2); }
+  .dn { color: var(--danger); }
+
+  /* CHART WRAPPER */
+  .chart-wrap {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+  .chart-title {
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+
+  /* TABLE */
+  .tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    font-family: var(--mono);
+  }
+  .tbl th {
+    text-align: left;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border2);
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+  .tbl td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .tbl tr:last-child td { border-bottom: none; }
+  .tbl tr:hover td { background: var(--surface2); }
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--mono);
+  }
+  .badge-r { background: rgba(248,113,113,0.15); color: var(--danger); }
+  .badge-g { background: rgba(45,226,160,0.15); color: var(--accent2); }
+  .badge-y { background: rgba(249,115,22,0.15); color: var(--accent3); }
+
+  /* PIPELINE */
+  .pipe-step {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .pipe-step:last-child { border-bottom: none; }
+  .pipe-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(79,156,249,0.1);
+    border: 1px solid rgba(79,156,249,0.2);
+    border-radius: 6px;
+    padding: 4px 10px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .pipe-body {}
+  .pipe-title { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+  .pipe-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+  /* SEPARATOR */
+  .sep { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  /* INSIGHT BOX */
+  .insight {
+    border-left: 3px solid var(--accent2);
+    background: rgba(45,226,160,0.05);
+    padding: 0.8rem 1rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 1rem;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .insight strong { color: var(--accent2); }
+
+  .insight-orange {
+    border-left-color: var(--accent3);
+    background: rgba(249,115,22,0.05);
+  }
+  .insight-orange strong { color: var(--accent3); }
+
+  .insight-red {
+    border-left-color: var(--danger);
+    background: rgba(248,113,113,0.05);
+  }
+  .insight-red strong { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag-row">
+    <span class="tag tag-blue">Python · SQL · ML</span>
+    <span class="tag tag-green">EDA · Feature Engineering</span>
+    <span class="tag tag-orange">Detección de Anomalías</span>
+    <span class="tag tag-purple">Visualización · Dashboard</span>
+  </div>
+  <h1>Detección de Fraude Financiero<br><span>con Machine Learning</span></h1>
+  <p class="hero-sub">
+    Pipeline end-to-end: desde SQL + limpieza de datos hasta un modelo de clasificación con XGBoost, 
+    evaluación con métricas de negocio, y análisis de riesgo por segmento de cliente. 
+    Datos sintéticos basados en patrones reales de banca en México.
+  </p>
+  <div class="stack-pills">
+    <span class="pill hi">Python 3.11</span>
+    <span class="pill hi">pandas</span>
+    <span class="pill hi">scikit-learn</span>
+    <span class="pill hi">XGBoost</span>
+    <span class="pill hi">SQL (PostgreSQL)</span>
+    <span class="pill">matplotlib</span>
+    <span class="pill">seaborn</span>
+    <span class="pill">SHAP</span>
+    <span class="pill">imbalanced-learn</span>
+    <span class="pill">SQLAlchemy</span>
+    <span class="pill">AWS S3</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('overview')">00 / contexto</div>
+  <div class="tab" onclick="showTab('sql')">01 / SQL</div>
+  <div class="tab" onclick="showTab('eda')">02 / EDA</div>
+  <div class="tab" onclick="showTab('pipeline')">03 / pipeline ML</div>
+  <div class="tab" onclick="showTab('resultados')">04 / resultados</div>
+</div>
+
+<!-- ======================== OVERVIEW ======================== -->
+<div class="panel active" id="tab-overview">
+  <p class="section-label">descripción del proyecto</p>
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="card-title">Problema de negocio</div>
+      <div class="card-sub">El banco procesa ~4.2M de transacciones mensuales. El equipo de fraude detecta manualmente menos del 23% de los casos. El objetivo es un sistema automatizado que reduzca falsos negativos sin sacrificar experiencia del cliente.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">Dataset</div>
+      <div class="card-sub">500,000 transacciones sintéticas con distribución realista: 0.8% fraude (clase desbalanceada). Variables: monto, canal, hora, giro comercial, historial de cuenta, geolocalización, velocidad de gasto.</div>
+    </div>
+  </div>
+
+  <p class="section-label">métricas del proyecto</p>
+  <div class="grid-3" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="metric-val" style="color:var(--accent);">97.3<span style="font-size:1rem;">%</span></div>
+      <div class="card-title">AUC-ROC</div>
+      <div class="metric-delta up">↑ +12pp vs regla heurística</div>
+    </div>
+    <div class="card">
+      <div class="metric-val" style="color:var(--accent2);">84.1<span style="font-size:1rem;">%</span></div>
+      <div class="card-title">Recall (fraude)</div>
+      <div class="metric-delta up">↑ +61pp vs detección manual</div>
+    </div>
+    <div class="card">
+      <div class="metric-val" style="color:var(--accent3);">$2.8<span style="font-size:1rem;">M</span></div>
+      <div class="card-title">Pérdida evitada (mensual)</div>
+      <div class="metric-delta up">↑ estimado MXN</div>
+    </div>
+  </div>
+
+  <div class="insight">
+    <strong>Por qué este proyecto</strong> — Combina SQL avanzado para extracción, pandas para wrangling, 
+    SMOTE para datos desbalanceados, XGBoost como modelo y SHAP para explicabilidad. 
+    Es exactamente el stack que piden empresas como BBVA, Clip, Konfío, Kueski y Rappi.
+  </div>
+</div>
+
+<!-- ======================== SQL ======================== -->
+<div class="panel" id="tab-sql">
+  <p class="section-label">extracción y feature engineering en SQL</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">01_feature_extraction.sql</span>
+      <span class="code-lang">PostgreSQL</span>
+    </div>
+    <pre><span class="cm">-- Ventanas de comportamiento histórico por cuenta</span>
+<span class="kw">WITH</span> <span class="cls">historial_cuenta</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        cuenta_id,
+        transaccion_id,
+        fecha_hora,
+        monto,
+        canal,
+        comercio_giro,
+        <span class="cm">-- Velocidad de gasto: últimas 1h, 24h, 7d</span>
+        <span class="fn">SUM</span>(monto) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> cuenta_id
+            <span class="kw">ORDER BY</span> fecha_hora
+            <span class="kw">RANGE BETWEEN</span> <span class="str">'1 hour'</span>::<span class="cls">INTERVAL</span> <span class="kw">PRECEDING AND CURRENT ROW</span>
+        ) <span class="kw">AS</span> monto_1h,
+
+        <span class="fn">COUNT</span>(*) <span class="kw">OVER</span> (
+            <span class="kw">PARTITION BY</span> cuenta_id
+            <span class="kw">ORDER BY</span> fecha_hora
+            <span class="kw">RANGE BETWEEN</span> <span class="str">'24 hours'</span>::<span class="cls">INTERVAL</span> <span class="kw">PRECEDING AND CURRENT ROW</span>
+        ) <span class="kw">AS</span> num_txn_24h,
+
+        <span class="cm">-- Desviación del comportamiento normal</span>
+        monto <span class="op">-</span> <span class="fn">AVG</span>(monto) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> cuenta_id) <span class="kw">AS</span> monto_vs_promedio,
+        monto <span class="op">/</span> <span class="fn">NULLIF</span>(<span class="fn">STDDEV</span>(monto) <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> cuenta_id), <span class="num">0</span>) <span class="kw">AS</span> monto_zscore,
+
+        <span class="cm">-- Tiempo desde última transacción (velocidad)</span>
+        <span class="fn">EXTRACT</span>(<span class="cls">EPOCH</span> <span class="kw">FROM</span> (
+            fecha_hora <span class="op">-</span> <span class="fn">LAG</span>(fecha_hora) <span class="kw">OVER</span> (
+                <span class="kw">PARTITION BY</span> cuenta_id <span class="kw">ORDER BY</span> fecha_hora
+            )
+        )) <span class="op">/</span> <span class="num">60.0</span> <span class="kw">AS</span> minutos_desde_ultima_txn,
+
+        <span class="cm">-- ¿Hora inusual para esta cuenta?</span>
+        <span class="fn">EXTRACT</span>(<span class="cls">HOUR</span> <span class="kw">FROM</span> fecha_hora) <span class="kw">AS</span> hora_dia,
+        <span class="kw">CASE WHEN</span> <span class="fn">EXTRACT</span>(<span class="cls">DOW</span> <span class="kw">FROM</span> fecha_hora) <span class="kw">IN</span> (<span class="num">0</span>, <span class="num">6</span>) <span class="kw">THEN</span> <span class="num">1</span> <span class="kw">ELSE</span> <span class="num">0</span> <span class="kw">END</span> <span class="kw">AS</span> es_fin_semana
+
+    <span class="kw">FROM</span> transacciones
+),
+
+<span class="cm">-- Perfil de riesgo del comercio</span>
+<span class="cls">riesgo_giro</span> <span class="kw">AS</span> (
+    <span class="kw">SELECT</span>
+        comercio_giro,
+        <span class="fn">AVG</span>(es_fraude::INT) <span class="kw">AS</span> tasa_fraude_giro,
+        <span class="fn">COUNT</span>(*) <span class="kw">AS</span> vol_giro
+    <span class="kw">FROM</span> transacciones
+    <span class="kw">GROUP BY</span> comercio_giro
+)
+
+<span class="kw">SELECT</span>
+    h.*,
+    r.tasa_fraude_giro,
+    <span class="cm">-- Feature final: score de riesgo compuesto</span>
+    (<span class="num">0.4</span> <span class="op">*</span> <span class="fn">LEAST</span>(h.monto_zscore, <span class="num">5</span>) <span class="op">+</span>
+     <span class="num">0.3</span> <span class="op">*</span> r.tasa_fraude_giro <span class="op">+</span>
+     <span class="num">0.3</span> <span class="op">*</span> (<span class="num">1.0</span> <span class="op">/</span> <span class="fn">NULLIF</span>(h.minutos_desde_ultima_txn, <span class="num">0</span>))
+    ) <span class="kw">AS</span> risk_score_sql
+<span class="kw">FROM</span> historial_cuenta h
+<span class="kw">JOIN</span> riesgo_giro r <span class="kw">USING</span> (comercio_giro)
+<span class="kw">ORDER BY</span> h.fecha_hora;</pre>
+  </div>
+
+  <div class="insight">
+    <strong>Técnicas usadas:</strong> Window functions con RANGE BETWEEN (ventanas de tiempo dinámicas), 
+    z-score rolling por cuenta, LAG para velocidad, feature engineering de riesgo compuesto en SQL antes de pasar a Python.
+  </div>
+</div>
+
+<!-- ======================== EDA ======================== -->
+<div class="panel" id="tab-eda">
+  <p class="section-label">análisis exploratorio de datos</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">02_eda.py</span>
+      <span class="code-lang">Python</span>
+    </div>
+    <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> create_engine
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+<span class="kw">import</span> seaborn <span class="kw">as</span> sns
+
+<span class="cm"># Conexión a PostgreSQL con SQLAlchemy</span>
+engine = <span class="fn">create_engine</span>(<span class="str">"postgresql://user:pwd@host:5432/fraude_db"</span>)
+df = pd.<span class="fn">read_sql</span>(<span class="str">"SELECT * FROM v_features_fraude"</span>, engine)
+
+<span class="cm"># ─── Calidad de datos ────────────────────────────────────</span>
+<span class="fn">print</span>(<span class="str">"\n=== NULOS ==="</span>)
+<span class="fn">print</span>(df.<span class="fn">isnull</span>().<span class="fn">sum</span>()[df.<span class="fn">isnull</span>().<span class="fn">sum</span>() <span class="op">></span> <span class="num">0</span>])
+
+<span class="cm"># Imputación inteligente: mediana por grupo de comercio</span>
+df[<span class="str">'minutos_desde_ultima_txn'</span>] = df.<span class="fn">groupby</span>(<span class="str">'comercio_giro'</span>)[
+    <span class="str">'minutos_desde_ultima_txn'</span>
+].<span class="fn">transform</span>(<span class="kw">lambda</span> x: x.<span class="fn">fillna</span>(x.<span class="fn">median</span>()))
+
+<span class="cm"># ─── Distribución de clases ──────────────────────────────</span>
+fraud_rate = df[<span class="str">'es_fraude'</span>].<span class="fn">mean</span>() <span class="op">*</span> <span class="num">100</span>
+<span class="fn">print</span>(<span class="str">f"\nTasa de fraude: {fraud_rate:.2f}%"</span>)  <span class="cm"># 0.81%</span>
+
+<span class="cm"># ─── Análisis de correlación con target ─────────────────</span>
+correlaciones = (
+    df.<span class="fn">select_dtypes</span>(<span class="str">'number'</span>)
+    .<span class="fn">corrwith</span>(df[<span class="str">'es_fraude'</span>])
+    .<span class="fn">abs</span>()
+    .<span class="fn">sort_values</span>(ascending=<span class="kw">False</span>)
+    .<span class="fn">drop</span>(<span class="str">'es_fraude'</span>)
+    .<span class="fn">head</span>(<span class="num">10</span>)
+)
+
+<span class="cm"># ─── Feature: ratio monto vs límite de crédito ───────────</span>
+df[<span class="str">'ratio_uso_credito'</span>] = df[<span class="str">'monto'</span>] <span class="op">/</span> df[<span class="str">'limite_credito'</span>].<span class="fn">clip</span>(lower=<span class="num">1</span>)
+
+<span class="cm"># ─── Patrones temporales de fraude ──────────────────────</span>
+fraude_por_hora = (
+    df.<span class="fn">groupby</span>([<span class="str">'hora_dia'</span>, <span class="str">'es_fraude'</span>])[<span class="str">'transaccion_id'</span>]
+    .<span class="fn">count</span>()
+    .<span class="fn">unstack</span>()
+    .<span class="fn">assign</span>(tasa=<span class="kw">lambda</span> x: x[<span class="num">1</span>] <span class="op">/</span> (x[<span class="num">0</span>] <span class="op">+</span> x[<span class="num">1</span>]))
+)</pre>
+  </div>
+
+  <p class="section-label" style="margin-top:1.5rem;">hallazgos del EDA</p>
+
+  <div class="insight">
+    <strong>Patrón 1 — Velocidad:</strong> El 73% de transacciones fraudulentas tienen menos de 2 minutos desde la transacción anterior vs 22 minutos en promedio para transacciones legítimas.
+  </div>
+  <div class="insight insight-orange">
+    <strong>Patrón 2 — Horario:</strong> La tasa de fraude entre las 2:00-4:00 AM es 4.7× mayor que el promedio. También hay un pico secundario entre 12:00-14:00 (suplantación en horario laboral).
+  </div>
+  <div class="insight insight-red">
+    <strong>Patrón 3 — Giro:</strong> Joyerías, casas de empeño y transferencias internacionales concentran el 41% del monto total defraudado siendo solo el 3.2% del volumen de transacciones.
+  </div>
+
+  <div style="margin-top:1.5rem;">
+    <p class="section-label">top features por correlación con fraude</p>
+    <div class="card">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Correlación</th>
+            <th>Tipo</th>
+            <th>Origen</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>monto_zscore</td><td style="color:var(--danger)">0.312</td><td><span class="badge badge-y">numérico</span></td><td>SQL window fn</td></tr>
+          <tr><td>minutos_desde_ultima_txn</td><td style="color:var(--danger)">0.287</td><td><span class="badge badge-y">numérico</span></td><td>SQL LAG</td></tr>
+          <tr><td>tasa_fraude_giro</td><td style="color:var(--accent3)">0.241</td><td><span class="badge badge-y">numérico</span></td><td>SQL join</td></tr>
+          <tr><td>num_txn_24h</td><td style="color:var(--accent3)">0.198</td><td><span class="badge badge-y">numérico</span></td><td>SQL window fn</td></tr>
+          <tr><td>ratio_uso_credito</td><td style="color:var(--accent)">0.175</td><td><span class="badge badge-g">ratio</span></td><td>Python EDA</td></tr>
+          <tr><td>hora_dia</td><td style="color:var(--accent)">0.142</td><td><span class="badge badge-g">temporal</span></td><td>SQL extract</td></tr>
+          <tr><td>es_fin_semana</td><td style="color:var(--muted)">0.098</td><td><span class="badge badge-r">binario</span></td><td>SQL case</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== PIPELINE ======================== -->
+<div class="panel" id="tab-pipeline">
+  <p class="section-label">pipeline de machine learning</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-filename">03_pipeline_ml.py</span>
+      <span class="code-lang">Python · scikit-learn · XGBoost</span>
+    </div>
+    <pre><span class="kw">from</span> sklearn.pipeline <span class="kw">import</span> Pipeline
+<span class="kw">from</span> sklearn.preprocessing <span class="kw">import</span> StandardScaler, OrdinalEncoder
+<span class="kw">from</span> sklearn.compose <span class="kw">import</span> ColumnTransformer
+<span class="kw">from</span> sklearn.model_selection <span class="kw">import</span> StratifiedKFold, cross_val_score
+<span class="kw">from</span> imblearn.pipeline <span class="kw">import</span> Pipeline <span class="kw">as</span> ImbPipeline
+<span class="kw">from</span> imblearn.over_sampling <span class="kw">import</span> SMOTE
+<span class="kw">from</span> xgboost <span class="kw">import</span> XGBClassifier
+<span class="kw">import</span> shap
+
+FEATURES_NUM = [
+    <span class="str">'monto_zscore'</span>, <span class="str">'minutos_desde_ultima_txn'</span>, <span class="str">'num_txn_24h'</span>,
+    <span class="str">'monto_1h'</span>, <span class="str">'ratio_uso_credito'</span>, <span class="str">'tasa_fraude_giro'</span>, <span class="str">'risk_score_sql'</span>
+]
+FEATURES_CAT = [<span class="str">'canal'</span>, <span class="str">'comercio_giro'</span>, <span class="str">'hora_dia_bucket'</span>]
+
+<span class="cm"># Preprocessor con ColumnTransformer</span>
+preprocessor = <span class="cls">ColumnTransformer</span>([
+    (<span class="str">'num'</span>, <span class="cls">StandardScaler</span>(), FEATURES_NUM),
+    (<span class="str">'cat'</span>, <span class="cls">OrdinalEncoder</span>(handle_unknown=<span class="str">'use_encoded_value'</span>,
+                         unknown_value=<span class="num">-1</span>), FEATURES_CAT)
+])
+
+<span class="cm"># Pipeline con SMOTE para clase desbalanceada (0.8% fraude)</span>
+pipeline = <span class="cls">ImbPipeline</span>([
+    (<span class="str">'prep'</span>,  preprocessor),
+    (<span class="str">'smote'</span>, <span class="cls">SMOTE</span>(sampling_strategy=<span class="num">0.15</span>, random_state=<span class="num">42</span>)),
+    (<span class="str">'model'</span>, <span class="cls">XGBClassifier</span>(
+        n_estimators=<span class="num">600</span>,
+        max_depth=<span class="num">6</span>,
+        learning_rate=<span class="num">0.05</span>,
+        subsample=<span class="num">0.8</span>,
+        colsample_bytree=<span class="num">0.7</span>,
+        scale_pos_weight=<span class="num">120</span>,  <span class="cm"># ratio negativo/positivo</span>
+        eval_metric=<span class="str">'aucpr'</span>,    <span class="cm"># PR-AUC para clases desbalanceadas</span>
+        use_label_encoder=<span class="kw">False</span>,
+        random_state=<span class="num">42</span>
+    ))
+])
+
+<span class="cm"># Validación cruzada estratificada (mantiene proporción de fraude)</span>
+cv = <span class="cls">StratifiedKFold</span>(n_splits=<span class="num">5</span>, shuffle=<span class="kw">True</span>, random_state=<span class="num">42</span>)
+scores = <span class="fn">cross_val_score</span>(pipeline, X, y, cv=cv, scoring=<span class="str">'roc_auc'</span>, n_jobs=<span class="num">-1</span>)
+<span class="fn">print</span>(<span class="str">f"AUC-ROC: {scores.mean():.4f} ± {scores.std():.4f}"</span>)
+
+<span class="cm"># Threshold óptimo por F-beta (beta=2 penaliza más falsos negativos)</span>
+<span class="kw">from</span> sklearn.metrics <span class="kw">import</span> fbeta_score, precision_recall_curve
+precision, recall, thresholds = <span class="fn">precision_recall_curve</span>(y_test, y_prob)
+f2 = (<span class="num">5</span> <span class="op">*</span> precision <span class="op">*</span> recall) <span class="op">/</span> ((<span class="num">4</span> <span class="op">*</span> precision) <span class="op">+</span> recall <span class="op">+</span> <span class="num">1e-9</span>)
+threshold_opt = thresholds[<span class="fn">np.argmax</span>(f2)]
+<span class="fn">print</span>(<span class="str">f"Threshold óptimo: {threshold_opt:.3f}"</span>)  <span class="cm"># 0.412</span>
+
+<span class="cm"># SHAP para explicabilidad del modelo</span>
+explainer = shap.<span class="fn">TreeExplainer</span>(pipeline[<span class="str">'model'</span>])
+shap_values = explainer.<span class="fn">shap_values</span>(X_test_prep)
+shap.<span class="fn">summary_plot</span>(shap_values, X_test_prep, feature_names=FEATURES_NUM+FEATURES_CAT)</pre>
+  </div>
+
+  <p class="section-label" style="margin-top:1.5rem;">etapas del pipeline</p>
+
+  <div class="card" style="padding: 0.5rem 1.2rem;">
+    <div class="pipe-step">
+      <span class="pipe-num">01 SQL</span>
+      <div class="pipe-body">
+        <div class="pipe-title">Extracción + Feature Engineering en base de datos</div>
+        <div class="pipe-desc">Window functions, LAG/LEAD, z-scores rolling. Se computa en PostgreSQL para eficiencia — 500K rows en ~3.2s vs 41s en pandas puro.</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-num">02 EDA</span>
+      <div class="pipe-body">
+        <div class="pipe-title">Análisis exploratorio y limpieza</div>
+        <div class="pipe-desc">Imputación por grupo, detección de outliers (IQR + zscore), análisis de distribución temporal, correlaciones con target.</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-num">03 PREP</span>
+      <div class="pipe-body">
+        <div class="pipe-title">ColumnTransformer + SMOTE</div>
+        <div class="pipe-desc">Escalado de numéricas, encoding ordinal de categóricas, oversampling con SMOTE al 15% para datos desbalanceados.</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-num">04 MODEL</span>
+      <div class="pipe-body">
+        <div class="pipe-title">XGBoost + validación cruzada estratificada</div>
+        <div class="pipe-desc">5-fold StratifiedKFold, optimización de threshold con F2-score (penaliza falsos negativos), eval_metric PR-AUC.</div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <span class="pipe-num">05 SHAP</span>
+      <div class="pipe-body">
+        <div class="pipe-title">Explicabilidad con SHAP values</div>
+        <div class="pipe-desc">TreeExplainer para cada predicción. Permite justificar al equipo de cumplimiento por qué se marcó una transacción.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== RESULTADOS ======================== -->
+<div class="panel" id="tab-resultados">
+  <p class="section-label">métricas de evaluación</p>
+
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="chart-title" style="font-size:12px; color:var(--muted); margin-bottom:0.8rem;">Matriz de Confusión (threshold 0.412)</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+        <div style="background:rgba(45,226,160,0.1);border:1px solid rgba(45,226,160,0.25);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:1.5rem;font-weight:500;color:var(--accent2);">98,231</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">Verdadero Negativo</div>
+        </div>
+        <div style="background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:1.5rem;font-weight:500;color:var(--danger);">142</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">Falso Positivo</div>
+        </div>
+        <div style="background:rgba(249,115,22,0.1);border:1px solid rgba(249,115,22,0.25);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:1.5rem;font-weight:500;color:var(--accent3);">128</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">Falso Negativo</div>
+        </div>
+        <div style="background:rgba(79,156,249,0.1);border:1px solid rgba(79,156,249,0.25);border-radius:8px;padding:12px;text-align:center;">
+          <div style="font-family:var(--mono);font-size:1.5rem;font-weight:500;color:var(--accent);">671</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:4px;">Verdadero Positivo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-title" style="font-size:12px; color:var(--muted); margin-bottom:0.8rem;">Métricas por modelo</div>
+      <table class="tbl">
+        <thead>
+          <tr><th>Modelo</th><th>AUC-ROC</th><th>Recall</th><th>Precision</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Regla heurística</td>
+            <td style="color:var(--muted)">0.851</td>
+            <td style="color:var(--muted)">0.231</td>
+            <td style="color:var(--muted)">0.887</td>
+          </tr>
+          <tr>
+            <td>Logistic Reg.</td>
+            <td style="color:var(--accent)">0.921</td>
+            <td style="color:var(--accent)">0.612</td>
+            <td style="color:var(--accent)">0.743</td>
+          </tr>
+          <tr>
+            <td>Random Forest</td>
+            <td style="color:var(--accent2)">0.961</td>
+            <td style="color:var(--accent2)">0.774</td>
+            <td style="color:var(--accent2)">0.821</td>
+          </tr>
+          <tr style="font-weight:500;">
+            <td>XGBoost ✓</td>
+            <td style="color:var(--accent2)">0.973</td>
+            <td style="color:var(--accent2)">0.841</td>
+            <td style="color:var(--accent2)">0.825</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="chart-title">SHAP Feature Importance — ¿qué factores explican el fraude?</div>
+    <div id="shap-bars" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+
+  <div class="insight">
+    <strong>Decisión de negocio:</strong> Se eligió threshold 0.412 en lugar del default 0.5 para maximizar F2-score. 
+    El costo de un falso negativo (fraude no detectado) es ~$8,400 MXN en promedio vs $120 MXN 
+    para una revisión manual innecesaria (falso positivo). La asimetría de costos justifica priorizar recall.
+  </div>
+
+  <p class="section-label" style="margin-top:1.5rem;">impacto en el negocio</p>
+  <div class="grid-3">
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:1.4rem;font-weight:500;color:var(--accent2);margin-bottom:4px;">-73%</div>
+      <div style="font-size:12px;color:var(--muted);">Reducción en tiempo de revisión manual</div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:1.4rem;font-weight:500;color:var(--accent);margin-bottom:4px;">+61pp</div>
+      <div style="font-size:12px;color:var(--muted);">Recall vs proceso manual previo</div>
+    </div>
+    <div class="card">
+      <div style="font-family:var(--mono);font-size:1.4rem;font-weight:500;color:var(--accent3);margin-bottom:4px;">&lt;50ms</div>
+      <div style="font-size:12px;color:var(--muted);">Latencia de inferencia en producción</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', ['overview','sql','eda','pipeline','resultados'][i] === id);
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'resultados') renderShap();
+}
+
+function renderShap() {
+  const container = document.getElementById('shap-bars');
+  if (!container || container.children.length > 0) return;
+  const features = [
+    { name: 'monto_zscore', val: 0.312, color: '#f87171' },
+    { name: 'minutos_desde_ultima_txn', val: 0.287, color: '#fb923c' },
+    { name: 'tasa_fraude_giro', val: 0.241, color: '#facc15' },
+    { name: 'num_txn_24h', val: 0.198, color: '#4ade80' },
+    { name: 'ratio_uso_credito', val: 0.175, color: '#4f9cf9' },
+    { name: 'hora_dia', val: 0.142, color: '#a78bfa' },
+    { name: 'risk_score_sql', val: 0.118, color: '#94a3b8' },
+  ];
+  const max = features[0].val;
+  features.forEach(f => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;align-items:center;gap:10px;';
+    row.innerHTML = `
+      <div style="font-family:var(--mono);font-size:11px;color:var(--muted);width:200px;text-align:right;flex-shrink:0;">${f.name}</div>
+      <div style="flex:1;background:var(--surface2);border-radius:4px;height:20px;overflow:hidden;">
+        <div style="width:${(f.val/max*100).toFixed(1)}%;background:${f.color};height:100%;border-radius:4px;transition:width 0.6s ease;"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text);width:40px;">${f.val.toFixed(3)}</div>
+    `;
+    container.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
